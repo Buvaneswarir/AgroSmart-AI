@@ -1,27 +1,45 @@
 ﻿import sys
-sys.path.insert(0, r"D:\PythonPackages")
-
-from flask import Flask, render_template, request, redirect, url_for, session
-import tensorflow as tf
-import numpy as np
 import os
 import uuid
+from pathlib import Path
 
-from database import init_db, register_user, login_user, save_prediction, get_history
+# Local Windows package support
+if Path(r"D:\PythonPackages").exists():
+    sys.path.insert(0, r"D:\PythonPackages")
+
+import tensorflow as tf
+import numpy as np
+
+from flask import (
+    Flask, render_template, request,
+    redirect, url_for, session, send_from_directory
+)
+
+from database import (
+    init_db, register_user, login_user,
+    save_prediction, get_history
+)
+
+BASE_DIR = Path(__file__).resolve().parent
 
 app = Flask(__name__)
-app.secret_key = "AgroSmartAI_2026_Secure_Key"
+app.secret_key = os.environ.get(
+    "SECRET_KEY", "Local_Development_Key_2026"
+)
 
-UPLOAD_FOLDER = r"D:\agro\uploads"
-MODEL_PATH = r"D:\agro\models\crop_disease_model.keras"
-CLASS_PATH = r"D:\agro\models\class_names.txt"
+UPLOAD_FOLDER = BASE_DIR / "uploads"
+MODEL_PATH = BASE_DIR / "models" / "crop_disease_model.keras"
+CLASS_PATH = BASE_DIR / "models" / "class_names.txt"
 
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
+
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+
 init_db()
 
-model = tf.keras.models.load_model(MODEL_PATH)
+model = tf.keras.models.load_model(str(MODEL_PATH))
 
-with open(CLASS_PATH, "r") as file:
+with open(CLASS_PATH, "r", encoding="utf-8") as file:
     class_names = file.read().splitlines()
 
 print("CNN Model Loaded Successfully!")
@@ -46,11 +64,8 @@ def register():
         if not name or not email or len(password) < 6:
             message = "Enter valid details. Password must have 6 characters."
         else:
-            success = register_user(name, email, password)
-
-            if success:
+            if register_user(name, email, password):
                 return redirect(url_for("login"))
-
             message = "This email is already registered."
 
     return render_template("register.html", message=message)
@@ -150,14 +165,14 @@ def disease():
             message = "Upload JPG or PNG images only."
 
         else:
-            filename = str(uuid.uuid4()) + os.path.splitext(file.filename)[1].lower()
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
+            filename = str(uuid.uuid4()) + Path(file.filename).suffix.lower()
+            filepath = UPLOAD_FOLDER / filename
 
             try:
-                file.save(filepath)
+                file.save(str(filepath))
 
                 image = tf.keras.utils.load_img(
-                    filepath,
+                    str(filepath),
                     target_size=(128, 128),
                     color_mode="rgb"
                 )
@@ -166,6 +181,7 @@ def disease():
                 image_array = np.expand_dims(image_array, axis=0)
 
                 result = model.predict(image_array, verbose=0)
+
                 predicted_index = int(np.argmax(result[0]))
                 confidence_score = float(np.max(result[0]))
                 confidence = round(confidence_score * 100, 2)
@@ -175,11 +191,19 @@ def disease():
                 else:
                     original_name = class_names[predicted_index]
                     prediction = original_name.replace("___", " - ").replace("_", " ")
-                    advisory = get_advisory(original_name)
-                    crop_name = original_name.split('___')[0]
-                    save_prediction(session['user_id'], crop_name, prediction, confidence)
 
-                image_url = "/uploads/" + filename
+                    advisory = get_advisory(original_name)
+
+                    crop_name = original_name.split("___")[0]
+
+                    save_prediction(
+                        session["user_id"],
+                        crop_name,
+                        prediction,
+                        confidence
+                    )
+
+                image_url = url_for("uploaded_file", filename=filename)
 
             except Exception as error:
                 message = "Image analysis failed: " + str(error)
@@ -277,8 +301,6 @@ def soil():
     return render_template("soil.html", result=result)
 
 
-
-
 @app.route("/history")
 def history():
     if "user_id" not in session:
@@ -286,12 +308,11 @@ def history():
 
     user_history = get_history(session["user_id"])
     return render_template("history.html", history=user_history)
+
+
 @app.route("/uploads/<filename>")
 def uploaded_file(filename):
-    return send_from_directory(UPLOAD_FOLDER, filename)
-
-
-from flask import send_from_directory
+    return send_from_directory(str(UPLOAD_FOLDER), filename)
 
 
 @app.route("/weather")
@@ -318,10 +339,7 @@ def about():
         return redirect(url_for("login"))
     return render_template("about.html")
 
+
 if __name__ == "__main__":
-    app.run(debug=True)
-
-
-
-
-
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
