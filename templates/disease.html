@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroSmart AI - Disease Detection</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#f1f7f3;color:#244334}
+header{background:#075331;color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center}
+header a{color:white;text-decoration:none;margin-left:20px}
+.container{max-width:1100px;margin:35px auto;padding:20px}
+.title{margin-bottom:25px}
+.title h1{color:#075331;font-size:30px;margin-bottom:10px}
+.title p{color:#718075}
+.card{background:white;padding:30px;border-radius:16px;box-shadow:0 5px 20px #0000000b;margin-bottom:25px}
+.upload-area{border:2px dashed #9bbda4;border-radius:14px;padding:40px;text-align:center;background:#f8fcf8}
+.upload-icon{font-size:55px;margin-bottom:15px}
+input[type=file]{margin:20px auto;display:block;max-width:100%}
+button{background:#176b37;color:white;border:0;padding:14px 28px;border-radius:8px;font-size:15px;cursor:pointer}
+button:hover{background:#0b4829}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:25px}
+.result img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#f2f7f2}
+.result h2{color:#176b37;margin-bottom:15px}
+.info{background:#eaf7ed;padding:17px;border-radius:10px;margin:12px 0;line-height:1.7}
+.message{color:#c62828;margin:15px 0}
+.back{display:inline-block;color:#176b37;text-decoration:none;font-weight:bold;margin-top:10px}
+@media(max-width:700px){.result{grid-template-columns:1fr}header{flex-wrap:wrap;gap:15px}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🌱 AgroSmart AI</h2>
+<nav>
+<a href="/dashboard">Dashboard</a>
+<a href="/history">History</a>
+<a href="/logout">Logout</a>
+</nav>
+</header>
+
+<div class="container">
+
+<div class="title">
+<h1>🍃 Crop Disease Detection</h1>
+<p>AI-powered crop leaf analysis using a trained CNN model.</p>
+</div>
+
+<div class="card">
+<h2 style="margin-bottom:20px">Upload Your Crop Image</h2>
+
+<form method="POST" action="/disease" enctype="multipart/form-data">
+<div class="upload-area">
+<div class="upload-icon">📷</div>
+<h3>Select a Leaf Image</h3>
+<p style="margin-top:10px;color:#718075">Upload a JPG or PNG crop leaf image for analysis.</p>
+<input type="file" name="leaf_image" accept=".jpg,.jpeg,.png" required>
+<button type="submit">🔍 Analyze Crop Image</button>
+</div>
+</form>
+
+{% if message %}
+<p class="message">{{ message }}</p>
+{% endif %}
+</div>
+
+{% if prediction %}
+<div class="card">
+<h2 style="color:#176b37;margin-bottom:20px">📊 Disease Analysis Result</h2>
+
+<div class="result">
+<div>
+{% if image_url %}
+<img src="{{ image_url }}" alt="Uploaded crop leaf">
+{% endif %}
+</div>
+
+<div>
+<h2>{{ prediction }}</h2>
+<div class="info">
+<strong>Model Confidence</strong><br>
+{{ confidence }}%
+</div>
+
+{% if advisory %}
+<div class="info">
+<strong>Symptoms</strong><br>
+{{ advisory.symptoms }}
+</div>
+<div class="info">
+<strong>Treatment Advisory</strong><br>
+{{ advisory.treatment }}
+</div>
+<div class="info">
+<strong>Prevention</strong><br>
+{{ advisory.prevention }}
+</div>
+{% endif %}
+</div>
+</div>
+</div>
+{% endif %}
+
+<a class="back" href="/dashboard">← Back to Dashboard</a>
+
+</div>
+</body>
+</html>

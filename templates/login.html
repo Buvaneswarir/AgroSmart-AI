@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroSmart AI - Login</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:Arial,sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(120deg,#063d29dd,#176b3bdd),
+    url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600')
+    center/cover;
+}
+.container{
+    width:900px;
+    max-width:94%;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 15px 40px #0004;
+}
+.left{
+    background:linear-gradient(145deg,#075331,#0b7541);
+    color:white;
+    padding:55px 35px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+.left h1{font-size:34px;margin-bottom:20px}
+.left p{line-height:1.8;color:#e2f4e6}
+.icon{font-size:65px;margin-bottom:25px}
+.right{padding:55px 40px}
+.right h2{color:#145b35;font-size:30px;margin-bottom:10px}
+.subtitle{color:#718075;margin-bottom:30px}
+label{display:block;margin:17px 0 8px;font-weight:bold;color:#34483a}
+input{
+    width:100%;
+    padding:14px;
+    border:1px solid #d4dfd7;
+    border-radius:8px;
+    font-size:15px;
+}
+input:focus{outline:2px solid #5ba66d}
+button{
+    width:100%;
+    margin-top:25px;
+    padding:15px;
+    border:0;
+    border-radius:8px;
+    background:#176b37;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+button:hover{background:#0b4829}
+.message{color:#c62828;margin:12px 0}
+.register{margin-top:25px;text-align:center;color:#68776d}
+.register a{color:#176b37;font-weight:bold;text-decoration:none}
+.home{display:block;text-align:center;margin-top:20px;color:#176b37;text-decoration:none}
+@media(max-width:650px){
+.container{grid-template-columns:1fr}
+.left{padding:30px}
+.right{padding:35px 25px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="left">
+<div class="icon">🌱</div>
+<h1>AgroSmart AI</h1>
+<h3>Smart Farming. Better Tomorrow.</h3>
+<br>
+<p>
+Welcome to intelligent agriculture.
+Detect crop diseases, analyze soil health
+and make smarter farming decisions with AI.
+</p>
+</div>
+
+<div class="right">
+<h2>Welcome Back!</h2>
+<p class="subtitle">Login to your farmer account</p>
+
+{% if message %}
+<p class="message">{{ message }}</p>
+{% endif %}
+
+<form method="POST" action="/login">
+<label>Email Address</label>
+<input type="email" name="email" placeholder="Enter your email" required>
+
+<label>Password</label>
+<input type="password" name="password" placeholder="Enter your password" required>
+
+<button type="submit">Login to Dashboard →</button>
+</form>
+
+<div class="register">
+Don't have an account?
+<a href="/register">Create Account</a>
+</div>
+
+<a class="home" href="/">← Back to Home</a>
+</div>
+
+</div>
+</body>
+</html>

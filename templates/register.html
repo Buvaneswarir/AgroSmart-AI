@@ -1,0 +1,125 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroSmart AI - Register</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+background:linear-gradient(120deg,#063d29dd,#176b3bdd),
+url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600')
+center/cover;
+}
+.container{
+width:950px;
+max-width:94%;
+display:grid;
+grid-template-columns:1fr 1fr;
+background:white;
+border-radius:20px;
+overflow:hidden;
+box-shadow:0 15px 40px #0004;
+}
+.left{
+background:linear-gradient(145deg,#075331,#0b7541);
+color:white;
+padding:50px 35px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+}
+.icon{font-size:65px;margin-bottom:25px}
+.left h1{font-size:34px;margin-bottom:15px}
+.left p{line-height:1.8;color:#e2f4e6}
+.right{padding:40px}
+.right h2{color:#145b35;font-size:30px;margin-bottom:10px}
+.subtitle{color:#718075;margin-bottom:20px}
+label{display:block;margin:14px 0 7px;font-weight:bold;color:#34483a}
+input{
+width:100%;
+padding:13px;
+border:1px solid #d4dfd7;
+border-radius:8px;
+font-size:15px;
+}
+button{
+width:100%;
+margin-top:23px;
+padding:15px;
+border:0;
+border-radius:8px;
+background:#176b37;
+color:white;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+}
+button:hover{background:#0b4829}
+.message{color:#c62828;margin:12px 0}
+.login{text-align:center;margin-top:20px;color:#68776d}
+.login a,.home{color:#176b37;font-weight:bold;text-decoration:none}
+.home{display:block;text-align:center;margin-top:18px}
+@media(max-width:650px){
+.container{grid-template-columns:1fr}
+.left{padding:25px}
+.right{padding:30px 25px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="left">
+<div class="icon">🌱</div>
+<h1>Join AgroSmart AI</h1>
+<h3>Smart Farming. Better Tomorrow.</h3>
+<br>
+<p>
+Create your farmer account and explore
+AI-powered crop disease detection,
+soil analysis and smart farming advisory.
+</p>
+</div>
+
+<div class="right">
+<h2>Create Account</h2>
+<p class="subtitle">Register to get started</p>
+
+{% if message %}
+<p class="message">{{ message }}</p>
+{% endif %}
+
+<form method="POST" action="/register">
+
+<label>Full Name</label>
+<input type="text" name="name" placeholder="Enter your full name" required>
+
+<label>Email Address</label>
+<input type="email" name="email" placeholder="Enter your email" required>
+
+<label>Password</label>
+<input type="password" name="password" placeholder="Create a password" minlength="6" required>
+
+<button type="submit">Create My Account →</button>
+
+</form>
+
+<div class="login">
+Already have an account?
+<a href="/login">Login</a>
+</div>
+
+<a class="home" href="/">← Back to Home</a>
+</div>
+
+</div>
+</body>
+</html>

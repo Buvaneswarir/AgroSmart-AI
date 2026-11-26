@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AgroSmart AI - Soil Health</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f8e9;
+            margin: 0;
+            text-align: center;
+        }
+
+        header {
+            background: #174d2b;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            max-width: 550px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 3px 15px #ccc;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #2e7d32;
+            color: white;
+            padding: 13px 30px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .result {
+            background: #e8f5e9;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌱 AgroSmart AI</h1>
+    <p>Soil Health Analysis</p>
+</header>
+
+<div class="container">
+
+    <h2>🌍 Analyze Your Soil</h2>
+
+    <form action="/soil" method="POST">
+
+        <input type="number" step="any"
+               name="ph" placeholder="Soil pH (0-14)"
+               min="0" max="14" required>
+
+        <input type="number" step="any"
+               name="nitrogen" placeholder="Nitrogen (N)"
+               min="0" required>
+
+        <input type="number" step="any"
+               name="phosphorus" placeholder="Phosphorus (P)"
+               min="0" required>
+
+        <input type="number" step="any"
+               name="potassium" placeholder="Potassium (K)"
+               min="0" required>
+
+        <br>
+
+        <button type="submit">Analyze Soil</button>
+
+    </form>
+
+    {% if result %}
+    <div class="result">
+        <h3>Soil Analysis Result</h3>
+        <p>{{ result }}</p>
+    </div>
+    {% endif %}
+
+    <a href="/">Back to Home</a>
+
+</div>
+
+</body>
+</html>
